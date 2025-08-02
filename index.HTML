@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malla Curricular Interactiva - Ingeniería de Alimentos</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f2f7f9;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    .semester {
+      background-color: #fff;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .semester h2 {
+      text-align: center;
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #2980b9;
+    }
+    .subject {
+      background-color: #ecf0f1;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+    }
+    .subject.completed {
+      background-color: #2ecc71;
+      color: white;
+    }
+    .subject.locked {
+      background-color: #bdc3c7;
+      cursor: not-allowed;
+    }
+    .subject:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 100%;
+      top: 0;
+      margin-left: 10px;
+      padding: 5px 10px;
+      background: #333;
+      color: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+      border-radius: 5px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <h1>Malla Curricular Interactiva - Ingeniería de Alimentos</h1>
+  <div class="grid" id="malla"></div>
+  <script>
+    const materias = {
+      'Semestre I': [
+        { nombre: 'Química general + lab.' },
+        { nombre: 'Matemáticas básicas' },
+        { nombre: 'Inserción a la vida universitaria' },
+        { nombre: 'Introducción a la ingeniería' },
+        { nombre: 'Biología + lab.' },
+        { nombre: 'Taller de ingeniería I' },
+      ],
+      'Semestre II': [
+        { nombre: 'Química de alimentos I', req: ['Química general + lab.'] },
+        { nombre: 'Cálculo monovariable', req: ['Matemáticas básicas'] },
+        { nombre: 'Álgebra lineal', req: ['Matemáticas básicas'] },
+        { nombre: 'Física I + lab.', req: ['Matemáticas básicas'] },
+        { nombre: 'Informática I' },
+      ],
+      'Semestre III': [
+        { nombre: 'Química de alimentos II', req: ['Química de alimentos I'] },
+        { nombre: 'Cálculo multivariable', req: ['Cálculo monovariable'] },
+        { nombre: 'Física II + lab.', req: ['Física I + lab.'] },
+        { nombre: 'Taller de ingeniería de alimentos II', req: ['Taller de ingeniería I'] },
+        { nombre: 'Sem. const, leg. y ética de la profesión', req: ['Taller de ingeniería I'] },
+      ],
+      'Semestre IV': [
+        { nombre: 'Análisis de alimentos', req: ['Química de alimentos I'] },
+        { nombre: 'Ecuaciones diferenciales', req: ['Cálculo multivariable'] },
+        { nombre: 'Operación con sólidos', req: ['Química de alimentos I'] },
+        { nombre: 'Propiedades físicas de los alimentos', req: ['Química de alimentos II'] },
+        { nombre: 'Taller de ingeniería de alimentos III', req: ['Taller de ingeniería de alimentos II', 'Operación con sólidos'] },
+      ],
+      'Semestre V': [
+        { nombre: 'Nutrición y toxicología', req: ['Biología + lab.'] },
+        { nombre: 'Probabilidad y estadística', req: ['Álgebra lineal'] },
+        { nombre: 'Balance de masa y energía', req: ['Física I + lab.'] },
+        { nombre: 'Termodinámica', req: ['Balance de masa y energía'] },
+        { nombre: 'Microbiología + lab.', req: ['Biología + lab.', 'Química de alimentos I'] },
+        { nombre: 'Taller de ingeniería de alimentos IV', req: ['Taller de ingeniería de alimentos III', 'Propiedades físicas de los alimentos'] },
+      ],
+      'Semestre VI': [
+        { nombre: 'Transf. de calor y ttos. térmicos', req: ['Balance de masa y energía', 'Termodinámica'] },
+        { nombre: 'Ingeniería económica', req: ['Probabilidad y estadística'] },
+        { nombre: 'Control e instrum. de la indust. alim..', req: ['Ecuaciones diferenciales', 'Termodinámica'] },
+        { nombre: 'Mecánica de fluidos', req: ['Física I + lab.', 'Cálculo multivariable'] },
+        { nombre: 'Gestión de la calidad e inocuidad de los alimentos', req: ['Análisis de alimentos', 'Probabilidad y estadística'] },
+        { nombre: 'Taller de ingeniería de alimentos V', req: ['Taller de ingeniería de alimentos IV', 'Microbiología + lab.'] },
+      ],
+      'Semestre VII': [
+        { nombre: 'Transferencia de masa', req: ['Balance de masa y energía', 'Mecánica de fluidos'] },
+        { nombre: 'Bioprocesos + lab.', req: ['Microbiología + lab.', 'Química de alimentos I'] },
+        { nombre: 'Impactos ambientales', req: ['Química general + lab.'] },
+        { nombre: 'Conservación y vida útil de alimentos', req: ['Química de alimentos II'] },
+        { nombre: 'Diseño de experimentos', req: ['Probabilidad y estadística'] },
+        { nombre: 'Taller de ingeniería de alimentos VI', req: ['Taller de ingeniería de alimentos V', 'Control e instrum. de la indust. alim..'] },
+      ],
+      'Semestre VIII': [
+        { nombre: 'Proyecto de ingeniería I-ing. de plantas', req: ['Taller de ingeniería de alimentos V', 'Bioprocesos + lab.', 'Ingeniería económica'] },
+        { nombre: 'Ingeniería de procesamiento I', req: ['Transf. de calor y ttos. térmicos', 'Transferencia de masa'] },
+        { nombre: 'Seminario de trabajo de grado', req: ['Nivel B1 de inglés'] },
+      ],
+      'Semestre IX': [
+        { nombre: 'Ingeniería de procesamiento II', req: ['Ingeniería de procesamiento I'] },
+        { nombre: 'Proyecto de Ingeniería II-diseño de procesos', req: ['Proyecto de ingeniería I-ing. de plantas'] },
+        { nombre: 'Administración de proyectos', req: ['Diseño de experimentos', 'Taller de ingeniería de alimentos VI'] },
+      ],
+      'Semestre X': [
+        { nombre: 'Trabajo de grado I', req: ['Taller de ingeniería de alimentos VII', 'Seminario de trabajo de grado'] },
+        { nombre: 'Trabajo de grado II', req: ['Trabajo de grado I'] },
+      ]
+    };
+
+    const aprobadas = JSON.parse(localStorage.getItem('materiasAprobadas') || '[]');
+
+    function guardar() {
+      localStorage.setItem('materiasAprobadas', JSON.stringify(aprobadas));
+    }
+
+    function render() {
+      const contenedor = document.getElementById('malla');
+      contenedor.innerHTML = '';
+      for (let semestre in materias) {
+        const columna = document.createElement('div');
+        columna.className = 'semester';
+        columna.innerHTML = `<h2>${semestre}</h2>`;
+        materias[semestre].forEach(m => {
+          const div = document.createElement('div');
+          div.textContent = m.nombre;
+          div.className = 'subject';
+          let bloqueada = m.req && !m.req.every(r => aprobadas.includes(r));
+          if (aprobadas.includes(m.nombre)) {
+            div.classList.add('completed');
+          } else if (bloqueada) {
+            div.classList.add('locked');
+            div.setAttribute('data-tooltip', 'Falta: ' + m.req.filter(r => !aprobadas.includes(r)).join(', '));
+          }
+          div.onclick = () => {
+            if (bloqueada) return;
+            if (aprobadas.includes(m.nombre)) {
+              aprobadas.splice(aprobadas.indexOf(m.nombre), 1);
+            } else {
+              aprobadas.push(m.nombre);
+            }
+            guardar();
+            render();
+          }
+          columna.appendChild(div);
+        });
+        contenedor.appendChild(columna);
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
